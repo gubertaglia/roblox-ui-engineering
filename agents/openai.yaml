@@ -1,0 +1,6 @@
+interface:
+  display_name: "Roblox UI Engineering"
+  short_description: "Criar e refinar interfaces nativas do Roblox"
+  default_prompt: "Use $roblox-ui-engineering para melhorar esta UI do Roblox com a identidade do jogo, layout adaptativo e interações consistentes."
+policy:
+  allow_implicit_invocation: true

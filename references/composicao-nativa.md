@@ -1,0 +1,30 @@
+# Composição nativa de UI no Roblox
+
+## Escolha o preset de ScreenGui pelo papel da camada
+
+O Better UI V3 fornece três pontos de partida: **Tela Inteligente** usa `DeviceSafeInsets`, **Tela Cheia** usa `None` e **Padrão** usa `CoreUISafeInsets`. Adapte o preset ao componente e escolha as demais propriedades separadamente.
+
+| Papel | ScreenInsets | Verificação |
+| --- | --- | --- |
+| HUD importante, controles, menus e mensagens interativas | `CoreUISafeInsets` como padrão. | Proteja rótulos e ações da barra do Roblox, recortes e outros HUDs. Identifique também as áreas usadas por controles de toque. |
+| HUD rente à borda, como uma barra persistente no rodapé | `DeviceSafeInsets` se o design tiver espaço para conviver com a Core UI. | Teste recorte dos dois lados em paisagem e colisão com os controles pertinentes. |
+| Fundo, vinheta e escurecimento que cobrem a tela | `None` para a camada decorativa. | Mantenha ações e texto essencial em uma camada com área segura. Se o fundo precisa chegar à borda física, ajuste também `ClipToDeviceSafeArea`. |
+| Ação desenhada para a região livre da própria barra superior | `TopbarSafeInsets` quando esse for o espaço pretendido. | Confira o espaço disponível com a Core UI real. Ele pode mudar. |
+
+Ajuste `ScreenInsets` explicitamente. `IgnoreGuiInset` pode alterar o inset escolhido, portanto confira o valor final salvo. Nas telas novas de recorte explícito, prefira `SafeAreaCompatibility.None` quando a extensão automática de tela inteira não fizer parte do design. Decida `ResetOnSpawn` pelo ciclo de vida, `DisplayOrder` pelas camadas de tela, `ZIndexBehavior` pela sobreposição interna e `ClipToDeviceSafeArea` pelo recorte pretendido. Para compor um `CanvasGroup` como textura agrupada, use `ZIndexBehavior.Sibling` no LayerCollector que o contém e confira o empilhamento.
+
+## Escolha o contêiner e quem controla a geometria
+
+- **Pivô central por padrão.** Use `AnchorPoint = Vector2.new(0.5, 0.5)` nos blocos novos, painéis, cartões, botões e ícones quando fizer sentido. Uma peça pode ter pivô central e continuar junto à borda do pai. Calcule a posição do centro a partir da caixa pretendida, incluindo a margem. Em reposicionamento, compense `Position` para manter a caixa visual. Mantenha a origem na borda quando o componente cresce a partir dela, como o preenchimento de uma barra. Respeite o posicionamento controlado por lista ou grade.
+- **`UIAspectRatioConstraint`.** Aplique na peça que tem forma definida, como uma barra estilizada ou um ícone. Use `AspectRatio = largura / altura` da referência. Escolha `DominantAxis.Width` quando a largura conduz a altura e `Height` quando a altura conduz a largura. Use `FitWithinMaxSize` para caber nos limites do objeto. Considere `ScaleWithParentSize` quando a proporção deve acompanhar o espaço do pai e verifique a interação com os limites. Deixe a altura de cartões e painéis de texto crescer quando o conteúdo exigir.
+- **`UISizeConstraint`.** Use `MinSize` como limite técnico em pixels e `MaxSize` para conter crescimento. Em um contêiner proporcional, verifique se o mínimo está prendendo o tamanho no celular. Um ponto de partida quando o usuário segue essa convenção é cerca de 15% do tamanho resolvido da referência, por eixo, arredondado em pixels. Valide o valor pelo conteúdo. Preserve a área de toque no controle e o tamanho de leitura na composição. Se a peça não couber ou perder legibilidade, mude o arranjo ou ofereça rolagem quando fizer sentido. Confira o tamanho absoluto resultante quando houver lista, grade, proporção e limites combinados.
+- **`UIScale`.** Aplique em um contêiner quando os filhos precisarem escalar como unidade. Use `Scale = 1` como ponto neutro. Para escala dependente da tela, use uma faixa e confira leitura, toque e espessura no menor tamanho. Para um pulso, considere um filho visual com pivô central para manter estável a caixa do layout. Durante a conversão, desconte o efeito de escala já aplicado e evite escalar o mesmo eixo duas vezes.
+- **`CanvasGroup`.** Use quando a área precisar recortar os filhos conjuntamente ou animar o conjunto com `GroupTransparency` e `GroupColor3`. Preserve uma caixa de layout estável e confira o recorte, pois o grupo sempre recorta os descendentes. Para efeito que precisa escapar da caixa, teste um contêiner externo para a sombra ou o contorno. Considere memória de textura antes de multiplicar grupos ou envolver telas inteiras. Quando a transição esconder uma área interativa, corresponda o estado de visibilidade e interação ao estado lógico.
+
+## Exemplo com XPBarGui
+
+A barra do projeto Voxel Roblox Studio usa `DeviceSafeInsets` e permanece no respawn. O `CanvasGroup` do fundo usa pivô central, `UIAspectRatioConstraint` em cerca de 28,47:1 com `FitWithinMaxSize` e `DominantAxis.Width`, `UISizeConstraint` de 192 × 7 a 1344 × 47 e `UIScale` neutro no Edit. O fundo tem sombra nativa e contorno em `ScaledSize`. O `Fill` com gradiente e o `CatchUp` crescem desde a esquerda. A hierarquia explica onde cada modificador entra. A razão 28,47:1 e os limites são próprios dessa barra. Em outra UI, calcule os valores pelo texto e pelas telas. Uma altura estável pode ser a melhor forma de manter a leitura quando a largura variar.
+
+Use essa estrutura para uma barra nova e confira 0%, um valor intermediário e 100%. Compare recorte, borda e peso do texto. Em animações autorizadas, confira que o pulso mantém o centro da barra e que o preenchimento cresce da origem correta.
+
+Consulte [ScreenGui](https://create.roblox.com/docs/reference/engine/classes/ScreenGui), [ScreenInsets](https://create.roblox.com/docs/reference/engine/enums/ScreenInsets), [CanvasGroup](https://create.roblox.com/docs/reference/engine/classes/CanvasGroup), [modificadores de tamanho](https://create.roblox.com/docs/ui/size-modifiers), [UIAspectRatioConstraint](https://create.roblox.com/docs/reference/engine/classes/UIAspectRatioConstraint) e [UIScale](https://create.roblox.com/docs/reference/engine/classes/UIScale).

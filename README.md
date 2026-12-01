@@ -1,6 +1,6 @@
 # Roblox UI Engineering
 
-Skill para criar, refinar e revisar interfaces no Roblox Studio com o Codex. A versão 1.4.0 cobre direção visual, layout responsivo, conversão de Offset para Scale e verificação no Device Simulator.
+Skill para criar, refinar e revisar interfaces no Roblox Studio com o Codex. A versão 1.3.0 cobre direção visual, layout responsivo, conversão de Offset para Scale e verificação no Device Simulator.
 
 ## Instalação no Codex para Windows
 

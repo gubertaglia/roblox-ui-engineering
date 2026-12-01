@@ -1,0 +1,28 @@
+# Engenharia de UI Roblox
+
+## Dimensionamento e posição
+
+- Encontre o proprietário efetivo de cada eixo. Uma lista normalmente organiza a posição. Flex pode afetar o tamanho. Uma grade controla posição e tamanho. Constraints e `AutomaticSize` também podem determinar o resultado. Para esses casos, ajuste regras do layout, ordem, tamanho da célula ou configuração da constraint conforme o problema.
+- Use Scale para acompanhar uma dimensão útil e Offset para partes que precisam de tamanho estável. Uma barra, por exemplo, pode acompanhar a largura do pai e manter a margem e a altura fixas. Reserve `UIAspectRatioConstraint` para elementos que dependem da proporção e verifique sua interação com o layout. Use `UIScale` quando houver uma razão para escalar um conjunto como unidade.
+- Em mudanças adaptativas, verifique como a interface se reorganiza nos tamanhos-alvo. Para uma grade, compare a quantidade de colunas e a largura útil das células. Para uma tela de seleção e detalhe, confira a posição do detalhe e a área disponível para rolagem nos dois arranjos.
+- Em conteúdo rolável, identifique qual eixo deve rolar e quem calcula o canvas. Use `AutomaticCanvasSize` no eixo derivado do conteúdo quando compatível. Em conversões, distinga `AbsoluteWindowSize`, `AbsoluteCanvasSize` e `CanvasPosition`. Teste a rolagem até o fim e o conteúdo quando a janela mudar.
+- Use os presets por função e as regras de âncora, escala, constraints e recorte em [composição nativa](composicao-nativa.md). Preserve respawn e empilhamento quando estiverem fora do escopo.
+
+## Criação proporcional com a referência aprovada
+
+Em criação ou redesign, monte e compare a tela em Offset e Scale no tamanho de referência antes de avaliar os demais tamanhos. Use [a tabela de propriedades e conversão](propriedades-e-conversao.md) quando for converter componentes. No HUD, trate área ocupada, legibilidade e região de toque como resultados distintos. Um texto que cabe pode estar dentro de um painel que obstrui a escavação ou se sobrepõe a um controle. Compare largura e altura do painel em relação à área útil e a proporção do botão em relação ao cabeçalho. Se a composição mudar de peso, ajuste a variante compacta antes de corrigir detalhes isolados.
+
+## Preserve a geometria durante edições
+
+- A conversão de um `UDim` usa `pixels = Scale × base + Offset`. Use a base efetiva do eixo e a origem correspondente. Um resultado equivalente em um viewport pode se comportar de outra forma ao redimensionar. Preserve a intenção e teste os dois tamanhos pertinentes.
+- Em posicionamento manual, uma mudança de âncora que mantém o canto visual exige compensar a posição pela diferença entre as âncoras multiplicada pelo tamanho, no mesmo espaço local. Verifique padding, scroll, escala herdada e o eixo escolhido. Meça uma geometria utilizável antes de calcular. Com layout automático, primeiro considere corrigir o layout que controla a posição.
+- Antes de uma mudança estrutural, registre propriedades originais e leia a geometria dos itens antes de mover qualquer irmão. Preserve ordem, recorte, camadas e vínculos. Avalie se mover um organizador para outro pai afetará elementos fora do grupo. Contornos externos e sombras podem ultrapassar a caixa geométrica. Confira bordas e recorte quando forem relevantes.
+- Use os casos de regressão do Better UI V3 para verificar seleção recursiva e por eixo, lista rolada, valores mistos e constraints preexistentes. Num fluxo de reversão, restaure o estado registrado ou use o histórico adequado. O estado original inclui propriedades e instâncias preexistentes.
+
+## Tipografia, interação e movimento
+
+- Defina largura disponível, quebra de linha, leitura e área de interação em conjunto. Quando a altura acompanha conteúdo, use `AutomaticSize` no eixo apropriado com espaço para padding. Teste texto longo ou localizado e a preferência de tamanho relevante. Reserve `TextScaled` para casos apropriados com limites legíveis e verifique a combinação com tamanho automático e com a preferência do jogador. Mantenha a área de interação ao ajustar o texto. Quando a convenção do usuário for `MinTextSize = 1`, trate 1 como limite técnico que permite redução, com a fonte efetiva verificada nas telas-alvo. Para UI pública, a Roblox recomenda evitar tamanhos abaixo de 9. Se a escala chegar perto do piso e prejudicar leitura, dê espaço ao texto, ajuste a quebra ou reorganize a tela. O mesmo vale para um `MinSize` baixo do contêiner.
+- Use `GuiButton.Activated` para ações multiplataforma em UI de jogo quando for o ponto de entrada apropriado. Preserve callbacks existentes. Garanta foco visível e navegação previsível quando houver controle. Dê acesso a ajuda necessária sem depender de hover e diferencie seleção, pressão, foco e desabilitado por estado explícito.
+- Anime para comunicar uma mudança de estado. Use um responsável por propriedade durante transições concorrentes, invalide callbacks antigos e finalize com o estado mais recente. Em layouts automáticos, considere animar um filho visual ou devolver o controle ao layout ao fim. Respeite movimento reduzido. Limpe conexões, tarefas e tweens que podem sobreviver ao componente.
+
+Consulte [listas e flex](https://create.roblox.com/docs/ui/list-flex-layouts), [constraints](https://create.roblox.com/docs/ui/size-modifiers), [ScrollingFrame](https://create.roblox.com/docs/reference/engine/classes/ScrollingFrame), [ScreenInsets](https://create.roblox.com/docs/reference/engine/enums/ScreenInsets) e [acessibilidade](https://create.roblox.com/docs/production/publishing/accessibility) para os contratos que afetem o pedido.
